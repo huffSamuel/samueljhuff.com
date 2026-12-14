@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>{% if title %} Samuel Huff | {{title}}{% else %} Samuel Huff | Software Engineer & Consultant{%endif%}</title>
+        <meta name="description" content="Websites, workflow automation, and embedded projects by software engineer Samuel Huff.">
+        <link rel="icon" href="/favicon.ico" sizes="48x48" >
+        <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        {% set css %} {% include "style.css" %} {% endset %}
+        <style>{{ css | cssmin | safe }}</style>
+        <script>try{const t=localStorage.getItem("gruvbox-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="color-bar"></div>
+            <div class="container">
+                <div class="nav-inner">
+                    <div class="brand-group">
+                        <a href="/" class="brand-name">samuel<span class="dot">.</span>huff</span><span class="cursor cursor--blink"></span>
+                    </a>
+                </div>
+                <nav aria-label="primary navigation">
+                    <a href="#background">background</a>
+                    <a href="#code">code</a>
+                    <a href="#engineering">engineering</a>
+                    <a href="#contact">contact</a>
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        id="theme-toggle"
+                        role="switch"
+                        aria-checked="false"
+                        aria-label="Toggle light mode">
+                        <span class="toggle-track" aria-hidden="true">
+                            <svg
+                                class="toggle-icon toggle-icon--sun"
+                                viewbox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <line x1="12" y1="2" x2="12" y2="5"/>
+                                <line x1="12" y1="19" x2="12" y2="22"/>
+                                <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/>
+                                <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/>
+                                <line x1="2" y1="12" x2="5" y2="12"/>
+                                <line x1="19" y1="12" x2="22" y2="12"/>
+                                <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/>
+                                <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>
+                            </svg>
+                            <svg
+                                class="toggle-icon toggle-icon--moon"
+                                viewbox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                            </svg>
+                            <span class="toggle-thumb"></span>
+                        </span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+        <main id="top">{{ content | safe }}</main>
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-utility">
+                    <span>© 2026 Samuel Huff // Based in the Pacific Northwest
+                    </span>
+                    <div class="footer-links">
+                        <a href="https://github.com/huffSamuel" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="https://www.linkedin.com/in/sam-writes-software/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href="https://stackoverflow.com/users/samuel-huff" target="_blank" rel="noopener noreferrer">Stack Overflow</a>
+                        <a href="https://pub.dev/publishers/samueljhuff.com/packages" target="_blank" rel="noopener noreferrer">pub.dev</a>
+                    </div>
+                </div>
+            </div>
+            <div class="color-bar"></div>
+        </footer>
+        <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true">
+            <div class="modal-panel">
+                <div class="modal-header">
+                    <h3 id="modal-title">Send a Note</h3>
+                    <button type="button" class="modal-close" id="close-contact-modal">ESC</button>
+                </div>
+                <form id="contact-form" name="contact" method="POST" netlify>
+                    <div class="form-field">
+                        <label for="sender-name">NAME</label>
+                        <input id="sender-name" type="text" name="name" autocomplete="given-name" required placeholder="Your name"/>
+                    </div>
+                    <div class="form-field">
+                        <label for="sender-email">EMAIL</label>
+                        <input id="sender-email" type="email" name="email" autocomplete="email" required placeholder="you@domain.com"/>
+                    </div>
+                    <div class="form-field">
+                        <label for="sender-message">PROJECT OR QUESTION</label>
+                        <textarea id="sender-message" name="message" rows="4" required placeholder="Brief overview of what you're building..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Send</button>
+                    <p class="form-status" id="form-status">Message submitted!</p>
+                </form>
+            </div>
+        </div>
+        {% set mainjs %} {% include "main.js" %} {% endset %}
+        <script>{{ mainjs | jsmin | safe }}</script>
+
+        {% if js %}
+        {% for script in js %}
+        {% set subjs %} {% include script %} {% endset %}
+        <script>{{ subjs | jsmin | safe }}</script>
+        {% endfor %}
+        {% endif %}
+    </body>
+</html>

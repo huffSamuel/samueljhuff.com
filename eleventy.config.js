@@ -1,44 +1,78 @@
 import { format } from 'date-fns';
-import browserslist from 'browserslist';
-import syntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight';
-import eleventyCss from '@11tyrocks/eleventy-plugin-lightningcss';
-import { transform, browserslistToTargets } from 'lightningcss';
-import { DateTime } from 'luxon';
+import { transform } from 'lightningcss';
+import htmlmin from 'html-minifier-terser';
+import { minify } from 'terser';
 
-const targets = browserslistToTargets(browserslist('>= 0.2% and not dead'));
+function copyFavicons(eleventyConfig) {
+  eleventyConfig.addPassthroughCopy('src/favicon.svg');
+  eleventyConfig.addPassthroughCopy('src/favicon.ico');
+  eleventyConfig.addPassthroughCopy('src/site.webmanifest');
+  eleventyConfig.addPassthroughCopy('src/*.png');
+}
 
-const TIME_ZONE = 'America/Los_Angeles';
+function copyFonts(eleventyConfig) {
+  eleventyConfig.addPassthroughCopy({
+    'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2':
+      'assets/fonts/ibm-plex-sans-latin-400-normal.woff2',
+    'node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2':
+      'assets/fonts/ibm-plex-sans-latin-600-normal.woff2',
+    'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2':
+      'assets/fonts/ibm-plex-mono-latin-400-normal.woff2',
+    'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2':
+      'assets/fonts/ibm-plex-mono-latin-500-normal.woff2',
+  });
+}
 
 export default function (eleventyConfig) {
-  eleventyConfig.addPlugin(syntaxHighlight);
+  eleventyConfig.addPassthroughCopy('src/robots.txt');
+  eleventyConfig.addPassthroughCopy('src/assets');
+  eleventyConfig.addPassthroughCopy('src/_headers');
+  copyFavicons(eleventyConfig);
+  copyFonts(eleventyConfig);
 
-  eleventyConfig.addFilter('keys', function (obj) {
-    return Object.keys(obj);
-  });
+  eleventyConfig.addFilter('cssmin', function (inputCode) {
+    if (process.env.ELEVENTY_RUN_MODE !== 'build') {
+      return inputCode;
+    }
 
-  eleventyConfig.addFilter('filter', function (ray, filter) {
-    return ray.filter(v => !filter.includes(v));
-  });
-
-  eleventyConfig.addFilter('json', function(obj) {
-    return JSON.stringify(obj, null, 2);
-  });
-
-  eleventyConfig.addFilter('preview', function (article) {
-    return extractExcerpt(article);
-  });
-
-  eleventyConfig.addFilter('cssmin', function (code) {
-    return transform({
-      code: Buffer.from(code),
-      targets: targets,
+    let { code } = transform({
+      code: Buffer.from(inputCode),
       minify: true,
       sourceMap: false,
-      filename: '',
-    }).code;
+    });
+    return code;
   });
-  eleventyConfig.addFilter('date', function (date, dateFormat) {
 
+  eleventyConfig.addFilter('jsmin', async function (code) {
+    if (process.env.ELEVENTY_RUN_MODE !== 'build') {
+    }
+
+    try {
+      const minified = await minify(code, { toplevel: true });
+      return minified.code;
+    } catch (err) {
+      console.error('Terser error: ', err);
+      return code;
+    }
+  });
+
+  eleventyConfig.addTransform('htmlmin', function (content) {
+    // String conversion to handle `permalink: false`
+    if ((this.page.outputPath || '').endsWith('.html')) {
+      let minified = htmlmin.minify(content, {
+        useShortDoctype: true,
+        removeComments: true,
+        collapseWhitespace: true,
+      });
+
+      return minified;
+    }
+
+    // If not an HTML output, return content as-is
+    return content;
+  });
+
+  eleventyConfig.addFilter('date', function (date, dateFormat) {
     try {
       return format(date, dateFormat);
     } catch (err) {
@@ -47,92 +81,13 @@ export default function (eleventyConfig) {
     }
   });
 
-  eleventyConfig.addPassthroughCopy('content/robots.txt');
-  eleventyConfig.addPassthroughCopy('content/favicon*');
-  eleventyConfig.addPassthroughCopy('content/android-chrome*.png');
-  eleventyConfig.addPassthroughCopy('content/apple-touch-icon*.png');
-  eleventyConfig.addPassthroughCopy('content/assets');
-
-  eleventyConfig.addPlugin(eleventyCss);
-
-  eleventyConfig.addTemplateFormats('webmanifest');
-  eleventyConfig.addExtension('webmanifest', {
-    outputFileExtension: 'webmanifest',
-    compile: async inputContent => {
-      const output = JSON.stringify(JSON.parse(inputContent));
-
-      return async () => {
-        return output;
-      };
+  return {
+    dir: {
+      input: 'src',
+      output: '_site',
     },
-  });
-
-  eleventyConfig.addShortcode('excerpt', article => extractExcerpt(article));
-
-   eleventyConfig.addPreprocessor("drafts", "*", (data, content) => {
-		if(data.draft && process.env.ELEVENTY_RUN_MODE === "build") {
-			return false;
-		}
-	});
-
-  eleventyConfig.addDateParsing(function (dateValue) {
-    let localDate;
-    if (dateValue instanceof Date) {
-      // and YAML
-      localDate = DateTime.fromJSDate(dateValue, { zone: 'utc' }).setZone(
-        TIME_ZONE,
-        { keepLocalTime: true }
-      );
-    } else if (typeof dateValue === 'string') {
-      localDate = DateTime.fromISO(dateValue, { zone: TIME_ZONE });
-    }
-    if (localDate?.isValid === false) {
-      throw new Error(
-        `Invalid \`date\` value (${dateValue}) is invalid for ${this.page.inputPath}: ${localDate.invalidReason}`
-      );
-    }
-    return localDate;
-  });
-}
-
-export const config = {
-  dir: {
-    input: 'content',
-    includes: '../_includes',
-    output: '_site',
-  },
-};
-
-function extractExcerpt(article) {
-  if (!article.hasOwnProperty('templateContent')) {
-    console.warn(
-      'Failed to extract excerpt: Document has no property "templateContent".'
-    );
-    return null;
-  }
-
-  let excerpt = null;
-  const content = article.templateContent;
-
-  const separatorsList = [
-    { start: '<!-- Excerpt Start -->', end: '<!-- Excerpt End -->' },
-    { start: '<p>', end: '</p>' },
-  ];
-
-  separatorsList.some(separators => {
-    const startPosition = content.indexOf(separators.start);
-    const endPosition = content.indexOf(separators.end);
-
-    if (startPosition !== -1 && endPosition !== -1) {
-      excerpt = content
-        .substring(startPosition + separators.start.length, endPosition)
-        .replace(/<a.*>(.*)<.*a>/, (_, b) => {
-          return b;
-        })
-        .trim();
-      return true; // Exit out of array loop on first match
-    }
-  });
-
-  return excerpt;
+    pathPrefix: process.env.PATH_PREFIX || '/',
+    markdownTemplateEngine: 'njk',
+    htmlTemplateEngine: 'njk',
+  };
 }
