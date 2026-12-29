@@ -50,7 +50,10 @@ const rootEl = document.documentElement;
 
 function applyTheme(theme) {
   rootEl.setAttribute('data-theme', theme);
-  themeToggle.setAttribute('aria-checked', theme === 'light' ? 'true' : 'false');
+  themeToggle.setAttribute(
+    'aria-checked',
+    theme === 'light' ? 'true' : 'false'
+  );
 }
 
 const lightMedia = window.matchMedia
@@ -86,3 +89,64 @@ themeToggle.addEventListener('click', () => {
     localStorage.setItem('gruvbox-theme', nextTheme);
   } catch (err) {}
 });
+
+var navToggle = document.getElementById('nav-toggle');
+var navOverlay = document.getElementById('nav-overlay');
+
+if (navToggle && navOverlay) {
+  var navLinks = navOverlay.querySelectorAll('a');
+  var scrollPosition = 0;
+
+  function lockPageScroll() {
+    if (document.body.classList.contains('scroll-lock')) {
+      return;
+    }
+
+    scrollPosition = window.scrollY || document.documentElement.scrollTop;
+    document.body.classList.add('scroll-lock');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function unlockPageScroll() {
+    if (!document.body.classList.contains('scroll-lock')) {
+      return;
+    }
+
+    document.body.classList.remove('scroll-lock');
+    document.body.style.overflow = '';
+    const root = document.documentElement;
+    const scrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, scrollPosition);
+    root.style.scrollBehavior = scrollBehavior;
+  }
+
+  function toggleMenu() {
+    const isOpen = !navToggle.classList.contains('is-open');
+    navToggle.classList.toggle('is-open', isOpen);
+    navToggle.setAttribute('aria-expanded', isOpen);
+    navToggle.setAttribute(
+      'aria-label',
+      isOpen ? 'Close navigation menu' : 'Open navigation menu'
+    );
+    if (isOpen) {
+      lockPageScroll();
+    } else {
+      unlockPageScroll();
+    }
+
+    navOverlay.classList.toggle('is-open', isOpen);
+  }
+
+  navToggle.addEventListener('click', () => {
+   toggleMenu();
+  });
+
+  navOverlay.querySelectorAll('a').forEach(e => {
+    e.addEventListener('click', () => {
+      toggleMenu();
+    });
+  });
+} else {
+  console.log('Cannot find nav');
+}

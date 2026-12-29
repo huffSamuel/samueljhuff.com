@@ -168,6 +168,8 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
+  z-index: 20;
 }
 
 .color-bar {
@@ -412,6 +414,30 @@ h2 {
   font-weight: 500;
   color: var(--color-fg);
   margin: 0 0 16px 0;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.btn--outline {
+ display: inline-flex;
+  align-items: center;
+  background-color: transparent;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  padding: .5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--btn-primary-bg);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .btn-primary {
@@ -782,10 +808,74 @@ footer .color-bar {
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
-  .nav-inner {
+.nav-menu {
+  display: none;
+}
+
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  align-items: stretch;
+  visibility: hidden;
+  isolation: isolate;
+  padding-top: 144px;
+  background: var(--color-bg);
+}
+
+.nav-overlay nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.nav-overlay a {
+  font-size: clamp(2rem, 9vw, 4rem);
+  transition: color 0.15s ease;
+  padding-left: 3rem;
+}
+
+.nav-overlay a:hover {
+  color: var(--gold-300);
+  background-color: transparent;
+}
+
+
+
+#nav-toggle svg path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+#nav-toggle.is-open .nav-icon__top {
+  transform: translateY(6px) rotate(45deg);
+}
+
+#nav-toggle.is-open .nav-icon__middle {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+#nav-toggle.is-open .nav-icon__bottom {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+@media (width < 600px) {
+  .nav-overlay.is-open {
+  visibility: visible;
+}
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-menu {
     display: flex;
-    flex-direction: column;
   }
 
   nav {
