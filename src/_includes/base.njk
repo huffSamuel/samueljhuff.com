@@ -3,14 +3,32 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>{% if title %} Samuel Huff | {{title}}{% else %} Samuel Huff | Software Engineer & Consultant{%endif%}</title>
-        <meta name="description" content="Websites, workflow automation, and embedded projects by software engineer Samuel Huff.">
-        <link rel="icon" href="/favicon.ico" sizes="48x48" >
+        <title>
+            {% if title %}
+                Samuel Huff | {{ title }}
+            {% else %}
+                Samuel Huff | Software Engineer & Consultant{% endif %}
+        </title>
+        <meta
+            name="description"
+            content="Websites, workflow automation, and embedded projects by software engineer Samuel Huff.">
+        <link rel="icon" href="/favicon.ico" sizes="48x48">
         <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        {% set css %} {% include "style.css" %} {% endset %}
-        <style>{{ css | cssmin | safe }}</style>
-        <script>try{const t=localStorage.getItem("gruvbox-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png"/> {% set css %}
+        {% include "style.css" %}
+        {% endset %}
+        <style>{{css | cssmin | safe}}</style>
+        <script>
+            try {
+                const t = localStorage.getItem("gruvbox-theme");
+                if (t) 
+                    document
+                        .documentElement
+                        .dataset
+                        .theme = t
+                
+            } catch (e) {}
+        </script>
     </head>
     <body>
         <header class="site-header">
@@ -18,14 +36,17 @@
             <div class="container">
                 <div class="nav-inner">
                     <div class="brand-group">
-                        <a href="/" class="brand-name">samuel<span class="dot">.</span>huff</span><span class="cursor cursor--blink"></span>
+                        <a href="/" class="brand-name">samuel<span class="dot">.</span>huff</span>
+                        <span class="cursor cursor--blink"></span>
                     </a>
                 </div>
-                <nav aria-label="primary navigation">
-                    <a href="#background">background</a>
-                    <a href="#code">code</a>
-                    <a href="#engineering">engineering</a>
-                    <a href="#contact">contact</a>
+                <div class="nav-group">
+                    <nav class="nav-links" aria-label="primary navigation">
+                        <a href="#background">background</a>
+                        <a href="#code">code</a>
+                        <a href="#engineering">engineering</a>
+                        <a href="#contact">contact</a>
+                    </nav>
                     <button
                         type="button"
                         class="theme-toggle"
@@ -65,57 +86,85 @@
                             <span class="toggle-thumb"></span>
                         </span>
                     </button>
-                </nav>
-            </div>
-        </header>
-        <main id="top">{{ content | safe }}</main>
-        <footer class="site-footer">
-            <div class="container">
-                <div class="footer-utility">
-                    <span>© 2026 Samuel Huff // Based in the Pacific Northwest
-                    </span>
-                    <div class="footer-links">
-                        <a href="https://github.com/huffSamuel" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        <a href="https://www.linkedin.com/in/sam-writes-software/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                        <a href="https://stackoverflow.com/users/samuel-huff" target="_blank" rel="noopener noreferrer">Stack Overflow</a>
-                        <a href="https://pub.dev/publishers/samueljhuff.com/packages" target="_blank" rel="noopener noreferrer">pub.dev</a>
+                    <div class="nav-menu">
+                        <button
+                            class="btn btn--outline"
+                            id="nav-toggle"
+                            type="button"
+                            aria-label="Open navigation menu"
+                            aria-controls="nav-overlay"
+                            aria-expanded="false">
+                            <svg
+                                width="24"
+                                height="24"
+                                viewbox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                aria-hidden="true">
+                                <path class="nav-icon__top" d="M4 6h16"/>
+                                <path class="nav-icon__middle" d="M4 12h16"/>
+                                <path class="nav-icon__bottom" d="M4 18h16"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
-            </div>
-            <div class="color-bar"></div>
-        </footer>
-        <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true">
-            <div class="modal-panel">
-                <div class="modal-header">
-                    <h3 id="modal-title">Send a Note</h3>
-                    <button type="button" class="modal-close" id="close-contact-modal">ESC</button>
-                </div>
-                <form id="contact-form" name="contact" method="POST" netlify>
-                    <div class="form-field">
-                        <label for="sender-name">NAME</label>
-                        <input id="sender-name" type="text" name="name" autocomplete="given-name" required placeholder="Your name"/>
-                    </div>
-                    <div class="form-field">
-                        <label for="sender-email">EMAIL</label>
-                        <input id="sender-email" type="email" name="email" autocomplete="email" required placeholder="you@domain.com"/>
-                    </div>
-                    <div class="form-field">
-                        <label for="sender-message">PROJECT OR QUESTION</label>
-                        <textarea id="sender-message" name="message" rows="4" required placeholder="Brief overview of what you're building..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary">Send</button>
-                    <p class="form-status" id="form-status">Message submitted!</p>
-                </form>
             </div>
         </div>
-        {% set mainjs %} {% include "main.js" %} {% endset %}
-        <script>{{ mainjs | jsmin | safe }}</script>
-
-        {% if js %}
-        {% for script in js %}
-        {% set subjs %} {% include script %} {% endset %}
-        <script>{{ subjs | jsmin | safe }}</script>
-        {% endfor %}
-        {% endif %}
     </body>
-</html>
+    <div id="nav-overlay" class="nav-overlay">
+        <nav>
+            <a href="#background">background</a>
+            <a href="#code">code</a>
+            <a href="#engineering">engineering</a>
+            <a href="#contact">contact</a>
+        </nav>
+    </div>
+    <main id="top">{{ content | safe }}</main>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-utility">
+                <span>© 2026 Samuel Huff // Based in the Pacific Northwest
+                </span>
+                <div class="footer-links">
+                    <a href="https://github.com/huffSamuel" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://www.linkedin.com/in/sam-writes-software/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a href="https://stackoverflow.com/users/samuel-huff" target="_blank" rel="noopener noreferrer">Stack Overflow</a>
+                    <a href="https://pub.dev/publishers/samueljhuff.com/packages" target="_blank" rel="noopener noreferrer">pub.dev</a>
+                </div>
+            </div>
+        </div>
+        <div class="color-bar"></div>
+    </footer>
+    <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h3 id="modal-title">Send a Note</h3>
+                <button type="button" class="modal-close" id="close-contact-modal">ESC</button>
+            </div>
+            <form id="contact-form" name="contact" method="POST" netlify>
+                <div class="form-field">
+                    <label for="sender-name">NAME</label>
+                    <input id="sender-name" type="text" name="name" autocomplete="given-name" required placeholder="Your name"/>
+                </div>
+                <div class="form-field">
+                    <label for="sender-email">EMAIL</label>
+                    <input id="sender-email" type="email" name="email" autocomplete="email" required placeholder="you@domain.com"/>
+                </div>
+                <div class="form-field">
+                    <label for="sender-message">PROJECT OR QUESTION</label>
+                    <textarea id="sender-message" name="message" rows="4" required placeholder="Brief overview of what you're building..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Send</button>
+                <p class="form-status" id="form-status">Message submitted!</p>
+            </form>
+        </div>
+    </div>
+</html></div>{% set mainjs %}{% include "main.js" %}{% endset %}<script>{{ mainjs | jsmin | safe }}</script>{% if js %}
+{% for script in js %}
+    {% set subjs %}
+    {% include script %}
+    {% endset %}
+    <script>{{ subjs | jsmin | safe }}</script>
+{% endfor %}{% endif %}</body></html>
